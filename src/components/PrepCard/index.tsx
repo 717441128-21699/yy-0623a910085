@@ -22,6 +22,13 @@ const PrepCard: React.FC<PrepCardProps> = ({ order, onClick }) => {
     }
   };
 
+  const totalAttachments = order.attachmentPositions?.reduce((sum, p) => sum + p.quantity, 0) ?? 0;
+  const positionsSummary = order.attachmentPositions
+    ?.slice(0, 5)
+    .map((p) => p.tooth)
+    .join('、');
+  const hasMore = (order.attachmentPositions?.length ?? 0) > 5;
+
   return (
     <View className={styles.card} onClick={handleClick}>
       <View className={styles.cardHeader}>
@@ -42,6 +49,15 @@ const PrepCard: React.FC<PrepCardProps> = ({ order, onClick }) => {
           <Text className={styles.infoLabel}>助理</Text>
           <Text className={styles.infoValue}>{order.assistantName}</Text>
         </View>
+        {totalAttachments > 0 && (
+          <View className={styles.infoRow}>
+            <Text className={styles.infoLabel}>附件位置</Text>
+            <Text className={styles.infoValue}>
+              {totalAttachments}颗 · {positionsSummary}
+              {hasMore ? '…' : ''}
+            </Text>
+          </View>
+        )}
         {order.instructionRemark && (
           <View className={styles.remarkText}>
             {order.instructionRemark}

@@ -26,7 +26,7 @@ const TodoPage: React.FC = () => {
     return {
       today: orders.filter((o) => o.planDate === getToday()).length,
       pending: orders.filter((o) => o.status === 'pending' || o.status === 'preparing').length,
-      feedback: orders.filter((o) => o.status === 'feedback').length
+      feedback: orders.filter((o) => o.status === 'handover').length
     };
   }, [orders]);
 

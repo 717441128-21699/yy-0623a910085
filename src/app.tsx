@@ -1,16 +1,21 @@
 import React, { useEffect } from 'react';
 import { useDidShow, useDidHide } from '@tarojs/taro';
-// 全局样式
+import { usePrepStore } from '@/store/usePrepStore';
 import './app.scss';
 
 function App(props) {
-  // 可以使用所有的 React Hooks
-  useEffect(() => {});
+  const hydrate = usePrepStore((s) => s.hydrate);
 
-  // 对应 onShow
-  useDidShow(() => {});
+  useEffect(() => {
+    hydrate();
+    console.log('[App] store hydrated');
+  }, [hydrate]);
 
-  // 对应 onHide
+  useDidShow(() => {
+    hydrate();
+    console.log('[App] didShow rehydrate');
+  });
+
   useDidHide(() => {});
 
   return props.children;

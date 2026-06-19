@@ -114,6 +114,54 @@
   line-height: 1.6;
 }
 
+.attachmentCount {
+  margin-left: auto;
+  font-size: $font-size-sm;
+  font-weight: $font-weight-regular;
+  color: $color-text-tertiary;
+  margin-right: 0;
+}
+
+.attachmentGrid {
+  display: flex;
+  flex-wrap: wrap;
+  gap: $spacing-sm;
+  margin-top: $spacing-sm;
+}
+
+.attachmentItem {
+  width: calc(50% - #{$spacing-sm / 2});
+  background: $color-bg-tag;
+  border-radius: $radius-md;
+  padding: $spacing-md;
+  box-sizing: border-box;
+}
+
+.attachmentTooth {
+  display: flex;
+  align-items: baseline;
+  gap: $spacing-xs;
+  margin-bottom: $spacing-xs;
+}
+
+.attachmentToothText {
+  font-size: $font-size-xl;
+  font-weight: $font-weight-bold;
+  color: $color-primary;
+}
+
+.attachmentQty {
+  font-size: $font-size-sm;
+  color: $color-text-secondary;
+  font-weight: $font-weight-medium;
+}
+
+.attachmentRemark {
+  font-size: $font-size-xs;
+  color: $color-text-tertiary;
+  line-height: 1.4;
+}
+
 .screenshotImg {
   width: 100%;
   height: 400rpx;

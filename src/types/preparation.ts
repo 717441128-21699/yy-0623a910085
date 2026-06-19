@@ -1,4 +1,11 @@
-export type PrepStatus = 'pending' | 'preparing' | 'ready' | 'handover' | 'feedback' | 'done';
+export type PrepStatus = 'pending' | 'preparing' | 'ready' | 'handover' | 'done';
+
+export interface AttachmentPosition {
+  id: string;
+  tooth: string;
+  quantity: number;
+  remark?: string;
+}
 
 export interface MaterialItem {
   id: string;
@@ -35,6 +42,7 @@ export interface PreparationOrder {
   assistantName: string;
   attachmentScreenshot?: string;
   instructionRemark?: string;
+  attachmentPositions?: AttachmentPosition[];
   status: PrepStatus;
   createdAt: string;
   createdBy: string;
@@ -54,8 +62,7 @@ export const STATUS_OPTIONS: StatusOption[] = [
   { value: 'pending', label: '待准备', color: '#F59E0B' },
   { value: 'preparing', label: '准备中', color: '#3B82F6' },
   { value: 'ready', label: '待交接', color: '#8B5CF6' },
-  { value: 'handover', label: '已交接', color: '#0EA5E9' },
-  { value: 'feedback', label: '待回填', color: '#EC4899' },
+  { value: 'handover', label: '待回填', color: '#0EA5E9' },
   { value: 'done', label: '已完成', color: '#10B981' }
 ];
 
@@ -75,4 +82,11 @@ export const DEFAULT_MATERIALS: Omit<MaterialItem, 'id' | 'checked'>[] = [
   { name: '粘接剂', category: 'reagent' },
   { name: '光固化灯', category: 'instrument' },
   { name: '抛光器械', category: 'instrument' }
+];
+
+export const TOOTH_OPTIONS = [
+  '11', '12', '13', '14', '15', '16', '17', '18',
+  '21', '22', '23', '24', '25', '26', '27', '28',
+  '31', '32', '33', '34', '35', '36', '37', '38',
+  '41', '42', '43', '44', '45', '46', '47', '48'
 ];

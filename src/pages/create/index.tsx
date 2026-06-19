@@ -2,7 +2,7 @@ import React, { useState } from 'react';
 import { View, Text, Input, Textarea, Button, Image } from '@tarojs/components';
 import Taro from '@tarojs/taro';
 import classnames from 'classnames';
-import { DEFAULT_MATERIALS, MaterialItem } from '@/types/preparation';
+import { DEFAULT_MATERIALS, MaterialItem, AttachmentPosition } from '@/types/preparation';
 import { usePrepStore } from '@/store/usePrepStore';
 import { generateId, getToday } from '@/utils';
 import styles from './index.module.scss';
@@ -30,6 +30,24 @@ const CreatePage: React.FC = () => {
       checked: false
     }))
   );
+
+  const [positions, setPositions] = useState<AttachmentPosition[]>([
+    { id: generateId(), tooth: '', quantity: 1, remark: '' }
+  ]);
+
+  const addPosition = () => {
+    setPositions((prev) => [...prev, { id: generateId(), tooth: '', quantity: 1, remark: '' }]);
+  };
+
+  const removePosition = (id: string) => {
+    setPositions((prev) => prev.filter((p) => p.id !== id));
+  };
+
+  const updatePosition = (id: string, field: keyof AttachmentPosition, value: any) => {
+    setPositions((prev) =>
+      prev.map((p) => (p.id === id ? { ...p, [field]: value } : p))
+    );
+  };
 
   const handleChooseImage = async () => {
     try {
@@ -70,6 +88,10 @@ const CreatePage: React.FC = () => {
       return;
     }
 
+    const validPositions = positions.filter(
+      (p) => p.tooth.trim() !== '' && p.quantity > 0
+    );
+
     addOrder({
       caseNo: caseNo.trim(),
       alignerStep: Number(alignerStep),
@@ -78,11 +100,16 @@ const CreatePage: React.FC = () => {
       assistantName: assistantName.trim(),
       instructionRemark: instructionRemark.trim() || undefined,
       attachmentScreenshot: screenshot || undefined,
+      attachmentPositions: validPositions.length > 0 ? validPositions.map(p => ({
+        ...p,
+        tooth: p.tooth.trim(),
+        remark: p.remark?.trim() || undefined
+      })) : undefined,
       createdBy: assistantName.trim(),
       materials
     });
 
-    console.log('[CreatePage] order created');
+    console.log('[CreatePage] order created, positions:', validPositions.length);
     Taro.showToast({ title: '创建成功', icon: 'success' });
     setTimeout(() => {
       Taro.navigateBack();
@@ -92,6 +119,8 @@ const CreatePage: React.FC = () => {
   const handleCancel = () => {
     Taro.navigateBack();
   };
+
+  const totalAttachments = positions.reduce((sum, p) => sum + (p.quantity || 0), 0);
 
   return (
     <View className={styles.container}>
@@ -152,13 +181,71 @@ const CreatePage: React.FC = () => {
       </View>
 
       <View className={styles.formSection}>
+        <View className={styles.positionsHeader}>
+          <Text className={styles.sectionTitle} style={{ marginBottom: 0 }}>
+            附件位置结构化录入
+          </Text>
+          <Text className={styles.positionsSummary}>共{totalAttachments}颗</Text>
+        </View>
+
+        {positions.map((pos) => (
+          <View key={pos.id} className={styles.positionItem}>
+            <View className={styles.positionRow}>
+              <View className={styles.positionField}>
+                <Text className={styles.positionFieldLabel}>牙位</Text>
+                <Input
+                  className={styles.positionInput}
+                  placeholder="如：13、23、33"
+                  value={pos.tooth}
+                  onInput={(e) => updatePosition(pos.id, 'tooth', e.detail.value)}
+                />
+              </View>
+              <View className={styles.positionField} style={{ flex: 0.6 }}>
+                <Text className={styles.positionFieldLabel}>数量</Text>
+                <Input
+                  className={styles.positionInput}
+                  type="number"
+                  placeholder="1"
+                  value={String(pos.quantity || '')}
+                  onInput={(e) =>
+                    updatePosition(pos.id, 'quantity', parseInt(e.detail.value) || 0)
+                  }
+                />
+              </View>
+            </View>
+            <View className={styles.positionRow}>
+              <View className={styles.positionField}>
+                <Text className={styles.positionFieldLabel}>备注</Text>
+                <Input
+                  className={styles.positionInput}
+                  placeholder="如：扣型附件、舌侧扣、带环等"
+                  value={pos.remark || ''}
+                  onInput={(e) => updatePosition(pos.id, 'remark', e.detail.value)}
+                />
+              </View>
+              <View
+                className={styles.removeBtn}
+                onClick={() => removePosition(pos.id)}
+              >
+                <Text>−</Text>
+              </View>
+            </View>
+          </View>
+        ))}
+
+        <Button className={styles.addBtn} onClick={addPosition}>
+          + 增加牙位
+        </Button>
+      </View>
+
+      <View className={styles.formSection}>
         <Text className={styles.sectionTitle}>医嘱与附件</Text>
 
         <View className={styles.formItem} style={{ alignItems: 'flex-start', paddingTop: 32 }}>
           <Text className={styles.formLabel}>医嘱说明</Text>
           <Textarea
             className={styles.formTextarea}
-            placeholder="请输入附件位置说明、特殊注意事项等"
+            placeholder="请输入特殊注意事项、模板对位提示等"
             value={instructionRemark}
             onInput={(e) => setInstructionRemark(e.detail.value)}
             maxlength={500}

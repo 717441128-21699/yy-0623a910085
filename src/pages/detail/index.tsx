@@ -154,7 +154,7 @@ const DetailPage: React.FC = () => {
       );
     }
 
-    if (status === 'handover' || status === 'feedback') {
+    if (status === 'handover') {
       return (
         <View className={styles.footerBar}>
           <Button className={styles.btnPrimary} onClick={() => setShowFeedbackForm(true)}>
@@ -210,6 +210,31 @@ const DetailPage: React.FC = () => {
               mode="aspectFill"
             />
           )}
+        </View>
+      )}
+
+      {order.attachmentPositions && order.attachmentPositions.length > 0 && (
+        <View className={styles.sectionCard}>
+          <Text className={styles.sectionTitle}>
+            <View className={styles.sectionIcon} />
+            附件位置
+            <Text className={styles.attachmentCount}>
+              共 {order.attachmentPositions.reduce((sum, p) => sum + p.quantity, 0)} 颗
+            </Text>
+          </Text>
+          <View className={styles.attachmentGrid}>
+            {order.attachmentPositions.map((p) => (
+              <View key={p.id} className={styles.attachmentItem}>
+                <View className={styles.attachmentTooth}>
+                  <Text className={styles.attachmentToothText}>{p.tooth}</Text>
+                  <Text className={styles.attachmentQty}>×{p.quantity}</Text>
+                </View>
+                {p.remark && (
+                  <Text className={styles.attachmentRemark}>{p.remark}</Text>
+                )}
+              </View>
+            ))}
+          </View>
         </View>
       )}
 
