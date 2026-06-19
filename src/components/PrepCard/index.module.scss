@@ -27,6 +27,18 @@
   color: $color-text-primary;
 }
 
+.remindTag {
+  display: inline-flex;
+  align-items: center;
+  padding: 4rpx 16rpx;
+  border-radius: $radius-sm;
+  font-size: $font-size-xs;
+  font-weight: $font-weight-medium;
+  background: rgba($color-warning, 0.1);
+  color: $color-warning;
+  margin-left: $spacing-sm;
+}
+
 .cardBody {
   margin-bottom: $spacing-md;
 }
@@ -76,6 +88,16 @@
   font-size: $font-size-sm;
   color: $color-text-secondary;
   background: $color-bg-tag;
+  padding: $spacing-sm $spacing-md;
+  border-radius: $radius-sm;
+  margin-top: $spacing-sm;
+  line-height: 1.5;
+}
+
+.remindText {
+  font-size: $font-size-xs;
+  color: $color-warning;
+  background: rgba($color-warning, 0.06);
   padding: $spacing-sm $spacing-md;
   border-radius: $radius-sm;
   margin-top: $spacing-sm;

@@ -114,6 +114,38 @@
   line-height: 1.6;
 }
 
+.remindBlock {
+  background: rgba($color-warning, 0.08);
+  border-radius: $radius-md;
+  padding: $spacing-md;
+  font-size: $font-size-md;
+  color: $color-text-secondary;
+  line-height: 1.6;
+  border-left: 6rpx solid $color-warning;
+}
+
+.notesBlock {
+  display: flex;
+  margin-top: $spacing-sm;
+  background: $color-bg-tag;
+  border-radius: $radius-md;
+  padding: $spacing-md;
+}
+
+.notesLabel {
+  font-size: $font-size-sm;
+  color: $color-text-tertiary;
+  width: 120rpx;
+  flex-shrink: 0;
+}
+
+.notesText {
+  flex: 1;
+  font-size: $font-size-sm;
+  color: $color-text-secondary;
+  line-height: 1.5;
+}
+
 .attachmentCount {
   margin-left: auto;
   font-size: $font-size-sm;
@@ -220,6 +252,23 @@
   background: $color-bg-tag;
   padding: 4rpx 12rpx;
   border-radius: $radius-xs;
+}
+
+.materialOptional {
+  opacity: 0.7;
+}
+
+.optionalCheckbox {
+  border-style: dashed;
+}
+
+.optionalName {
+  color: $color-text-tertiary;
+}
+
+.optionalCategory {
+  background: rgba($color-warning, 0.08);
+  color: $color-warning;
 }
 
 .handoverBlock {

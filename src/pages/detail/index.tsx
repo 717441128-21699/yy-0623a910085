@@ -3,6 +3,7 @@ import { View, Text, Image, Button, Input, Textarea } from '@tarojs/components';
 import Taro from '@tarojs/taro';
 import { useRouter } from '@tarojs/taro';
 import classnames from 'classnames';
+import { isRequiredMaterialsAllChecked } from '@/store/usePrepStore';
 import { PreparationOrder, HandoverRecord, FeedbackRecord, getStatusLabel } from '@/types/preparation';
 import { usePrepStore } from '@/store/usePrepStore';
 import { formatDate, formatDateTime } from '@/utils';
@@ -130,9 +131,8 @@ const DetailPage: React.FC = () => {
           <Button
             className={styles.btnPrimary}
             onClick={() => {
-              const allChecked = order.materials.every((m) => m.checked);
-              if (!allChecked) {
-                Taro.showToast({ title: '请先确认所有物料齐备', icon: 'none' });
+              if (!isRequiredMaterialsAllChecked(order.materials)) {
+                Taro.showToast({ title: '请先确认必选物料齐备', icon: 'none' });
                 return;
               }
               setShowHandoverForm(true);
@@ -238,6 +238,24 @@ const DetailPage: React.FC = () => {
         </View>
       )}
 
+      {(order.followUpRemind || order.nextVisitNotes) && (
+        <View className={styles.sectionCard}>
+          <Text className={styles.sectionTitle}>
+            <View className={styles.sectionIcon} />
+            复诊提醒
+          </Text>
+          {order.followUpRemind && (
+            <View className={styles.remindBlock}>{order.followUpRemind}</View>
+          )}
+          {order.nextVisitNotes && (
+            <View className={styles.notesBlock}>
+              <Text className={styles.notesLabel}>下次注意</Text>
+              <Text className={styles.notesText}>{order.nextVisitNotes}</Text>
+            </View>
+          )}
+        </View>
+      )}
+
       <View className={styles.sectionCard}>
         <Text className={styles.sectionTitle}>
           <View className={styles.sectionIcon} />
@@ -247,18 +265,20 @@ const DetailPage: React.FC = () => {
           {order.materials.map((m) => (
             <View
               key={m.id}
-              className={styles.materialItem}
+              className={classnames(styles.materialItem, m.required === false && styles.materialOptional)}
               onClick={() => {
                 if (order.status === 'pending' || order.status === 'preparing' || order.status === 'ready') {
                   handleToggleMaterial(m.id);
                 }
               }}
             >
-              <View className={classnames(styles.checkbox, m.checked && styles.checked)}>
+              <View className={classnames(styles.checkbox, m.checked && styles.checked, m.required === false && styles.optionalCheckbox)}>
                 <Text className={styles.checkIcon}>{m.checked ? '✓' : ''}</Text>
               </View>
-              <Text className={styles.materialName}>{m.name}</Text>
-              <Text className={styles.materialCategory}>{categoryMap[m.category]}</Text>
+              <Text className={classnames(styles.materialName, m.required === false && styles.optionalName)}>{m.name}</Text>
+              <Text className={classnames(styles.materialCategory, m.required === false && styles.optionalCategory)}>
+                {m.required === false ? '可选' : categoryMap[m.category]}
+              </Text>
             </View>
           ))}
         </View>

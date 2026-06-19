@@ -149,6 +149,19 @@
   border-radius: $radius-xs;
 }
 
+.optionalCheckbox {
+  border-style: dashed;
+}
+
+.optionalName {
+  color: $color-text-tertiary;
+}
+
+.optionalCategory {
+  background: rgba($color-warning, 0.08);
+  color: $color-warning;
+}
+
 .positionsHeader {
   display: flex;
   justify-content: space-between;

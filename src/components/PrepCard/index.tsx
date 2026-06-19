@@ -32,7 +32,10 @@ const PrepCard: React.FC<PrepCardProps> = ({ order, onClick }) => {
   return (
     <View className={styles.card} onClick={handleClick}>
       <View className={styles.cardHeader}>
-        <Text className={styles.caseNo}>{order.caseNo}</Text>
+        <View style={{ display: 'flex', alignItems: 'center' }}>
+          <Text className={styles.caseNo}>{order.caseNo}</Text>
+          {order.followUpRemind && <Text className={styles.remindTag}>🔔 关注</Text>}
+        </View>
         <StatusBadge status={order.status} />
       </View>
 
@@ -61,6 +64,11 @@ const PrepCard: React.FC<PrepCardProps> = ({ order, onClick }) => {
         {order.instructionRemark && (
           <View className={styles.remarkText}>
             {order.instructionRemark}
+          </View>
+        )}
+        {order.followUpRemind && (
+          <View className={styles.remindText}>
+            🔔 {order.followUpRemind}
           </View>
         )}
       </View>

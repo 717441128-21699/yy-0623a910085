@@ -10,16 +10,79 @@
   background: linear-gradient(180deg, rgba($color-primary, 0.08) 0%, transparent 100%);
 }
 
+.titleRow {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: $spacing-xs;
+}
+
 .title {
   font-size: $font-size-xxl;
   font-weight: $font-weight-bold;
   color: $color-text-primary;
-  margin-bottom: $spacing-xs;
+}
+
+.searchToggle {
+  width: 64rpx;
+  height: 64rpx;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: $radius-md;
+  background: $color-bg-card;
+  box-shadow: $shadow-card;
+  transition: all $transition-fast;
+
+  &.searchToggleActive {
+    background: rgba($color-primary, 0.1);
+  }
 }
 
 .subtitle {
   font-size: $font-size-sm;
   color: $color-text-secondary;
+}
+
+.searchBar {
+  padding: 0 $page-padding $spacing-md;
+  background: $color-bg-card;
+  margin: 0 $page-padding $spacing-md;
+  border-radius: $radius-lg;
+  box-shadow: $shadow-card;
+}
+
+.searchFieldTabs {
+  display: flex;
+  gap: $spacing-sm;
+  padding: $spacing-md $spacing-md 0;
+}
+
+.searchFieldTab {
+  padding: $spacing-xs $spacing-md;
+  border-radius: $radius-button;
+  font-size: $font-size-xs;
+  color: $color-text-secondary;
+  background: $color-bg-hover;
+  transition: all $transition-fast;
+
+  &.active {
+    background: $color-primary;
+    color: $color-text-white;
+  }
+}
+
+.searchInput {
+  width: 100%;
+  height: 80rpx;
+  padding: 0 $spacing-md;
+  margin: $spacing-md $spacing-md 0;
+  border-radius: $radius-md;
+  border: 1rpx solid $color-border;
+  background: $color-bg-hover;
+  font-size: $font-size-md;
+  color: $color-text-primary;
+  box-sizing: border-box;
 }
 
 .tabBar {
@@ -57,6 +120,12 @@
   padding: $spacing-lg;
   margin-bottom: $spacing-md;
   box-shadow: $shadow-card;
+  transition: all $transition-fast;
+
+  &.cardHighlight {
+    box-shadow: 0 4rpx 24rpx rgba($color-primary, 0.2);
+    border: 2rpx solid rgba($color-primary, 0.3);
+  }
 }
 
 .cardHeader {
@@ -70,6 +139,18 @@
   font-size: $font-size-lg;
   font-weight: $font-weight-semibold;
   color: $color-text-primary;
+}
+
+.remindTag {
+  display: inline-flex;
+  align-items: center;
+  padding: 4rpx 16rpx;
+  border-radius: $radius-sm;
+  font-size: $font-size-xs;
+  font-weight: $font-weight-medium;
+  background: rgba($color-warning, 0.1);
+  color: $color-warning;
+  margin-left: $spacing-sm;
 }
 
 .infoRow {
@@ -113,6 +194,20 @@
   font-weight: $font-weight-medium;
 }
 
+.remindInfo {
+  background: rgba($color-warning, 0.08);
+  border-radius: $radius-md;
+  padding: $spacing-sm $spacing-md;
+  margin-top: $spacing-md;
+  border-left: 4rpx solid $color-warning;
+}
+
+.remindText {
+  font-size: $font-size-xs;
+  color: $color-text-secondary;
+  line-height: 1.5;
+}
+
 .materialList {
   margin-top: $spacing-md;
   padding-top: $spacing-md;
@@ -123,6 +218,12 @@
   font-size: $font-size-sm;
   color: $color-text-tertiary;
   margin-bottom: $spacing-sm;
+}
+
+.optionalTitle {
+  margin-top: $spacing-md;
+  padding-top: $spacing-md;
+  border-top: 1rpx dashed $color-divider;
 }
 
 .materialItem {
@@ -154,6 +255,16 @@
   }
 }
 
+.optionalCheckbox {
+  border-style: dashed;
+
+  &.checked {
+    background: $color-success;
+    border-style: solid;
+    border-color: $color-success;
+  }
+}
+
 .checkIcon {
   color: #fff;
   font-size: 20rpx;
@@ -166,12 +277,21 @@
   color: $color-text-primary;
 }
 
+.optionalName {
+  color: $color-text-tertiary;
+}
+
 .materialCategory {
   font-size: $font-size-xs;
   color: $color-text-tertiary;
   background: $color-bg-tag;
   padding: 4rpx 12rpx;
   border-radius: $radius-xs;
+}
+
+.optionalCategory {
+  background: rgba($color-warning, 0.08);
+  color: $color-warning;
 }
 
 .handoverInfo {

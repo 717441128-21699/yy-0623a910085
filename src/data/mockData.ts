@@ -87,6 +87,8 @@ export const mockOrders: PreparationOrder[] = [
     attachmentPositions: createPositions([
       ['13', 1], ['14', 1], ['23', 1], ['24', 1]
     ]),
+    followUpRemind: '上次33位扣型附件脱落，本次注意粘接强度',
+    nextVisitNotes: '33位改用光固化复合树脂加强粘接',
     status: 'pending',
     createdAt: new Date(now.getTime() - 1800000).toISOString(),
     createdBy: '王助理',
@@ -191,7 +193,10 @@ export const mockOrders: PreparationOrder[] = [
       templateFit: false,
       templateFitRemark: '33位模板略有不贴合，已手动热塑调整',
       feedbackTime: new Date(now.getTime() - 3 * 86400000 + 10800000).toISOString(),
-      feedbackPerson: '周护士'
-    }
+      feedbackPerson: '周护士',
+      nextRemindGenerated: true
+    },
+    followUpRemind: '33位模板不贴合，下次备料时准备热塑模板',
+    nextVisitNotes: '33位需提前热塑调整模板，准备备用模板'
   }
 ];

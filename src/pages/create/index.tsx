@@ -277,11 +277,13 @@ const CreatePage: React.FC = () => {
         <View className={styles.materialList}>
           {materials.map((m) => (
             <View key={m.id} className={styles.materialItem} onClick={() => toggleMaterial(m.id)}>
-              <View className={classnames(styles.checkbox, m.checked && styles.checked)}>
+              <View className={classnames(styles.checkbox, m.checked && styles.checked, m.required === false && styles.optionalCheckbox)}>
                 <Text className={styles.checkIcon}>{m.checked ? '✓' : ''}</Text>
               </View>
-              <Text className={styles.materialName}>{m.name}</Text>
-              <Text className={styles.materialCategory}>{categoryMap[m.category]}</Text>
+              <Text className={classnames(styles.materialName, m.required === false && styles.optionalName)}>{m.name}</Text>
+              <Text className={classnames(styles.materialCategory, m.required === false && styles.optionalCategory)}>
+                {m.required === false ? '可选' : categoryMap[m.category]}
+              </Text>
             </View>
           ))}
         </View>

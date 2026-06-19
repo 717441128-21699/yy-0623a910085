@@ -28,6 +28,10 @@ const saveToStorage = (orders: PreparationOrder[]) => {
   }
 };
 
+const isRequiredMaterialsAllChecked = (materials: MaterialItem[]): boolean => {
+  return materials.filter((m) => m.required !== false).every((m) => m.checked);
+};
+
 interface PrepState {
   orders: PreparationOrder[];
   currentOrder: PreparationOrder | null;
@@ -40,6 +44,7 @@ interface PrepState {
   toggleMaterial: (orderId: string, materialId: string) => void;
   setHandover: (orderId: string, handover: HandoverRecord) => void;
   setFeedback: (orderId: string, feedback: FeedbackRecord) => void;
+  generateNextRemind: (orderId: string, followUpRemind: string, nextVisitNotes: string) => void;
   getOrdersByStatus: (status: PrepStatus | 'all') => PreparationOrder[];
   getOrderById: (id: string) => PreparationOrder | undefined;
 }
@@ -91,13 +96,13 @@ export const usePrepStore = create<PrepState>((set, get) => ({
       const newMaterials: MaterialItem[] = o.materials.map((m) =>
         m.id === materialId ? { ...m, checked: !m.checked } : m
       );
-      const allChecked = newMaterials.every((m) => m.checked);
+      const requiredAllChecked = isRequiredMaterialsAllChecked(newMaterials);
       let newStatus = o.status;
-      if (allChecked && (o.status === 'pending' || o.status === 'preparing')) {
+      if (requiredAllChecked && (o.status === 'pending' || o.status === 'preparing')) {
         newStatus = 'ready';
-      } else if (!allChecked && o.status === 'ready') {
+      } else if (!requiredAllChecked && o.status === 'ready') {
         newStatus = 'preparing';
-      } else if (!allChecked && o.status === 'pending') {
+      } else if (!requiredAllChecked && o.status === 'pending') {
         newStatus = 'preparing';
       }
       return { ...o, materials: newMaterials, status: newStatus };
@@ -128,6 +133,24 @@ export const usePrepStore = create<PrepState>((set, get) => ({
     console.log('[PrepStore] setFeedback:', orderId);
   },
 
+  generateNextRemind: (orderId, followUpRemind, nextVisitNotes) => {
+    const newOrders = get().orders.map((o) => {
+      if (o.id !== orderId) return o;
+      const updatedFeedback = o.feedback
+        ? { ...o.feedback, nextRemindGenerated: true }
+        : undefined;
+      return {
+        ...o,
+        followUpRemind,
+        nextVisitNotes,
+        feedback: updatedFeedback
+      };
+    });
+    set({ orders: newOrders });
+    get().persist();
+    console.log('[PrepStore] generateNextRemind:', orderId);
+  },
+
   getOrdersByStatus: (status) => {
     const { orders } = get();
     if (status === 'all') return orders;
@@ -138,3 +161,5 @@ export const usePrepStore = create<PrepState>((set, get) => ({
     return get().orders.find((o) => o.id === id);
   }
 }));
+
+export { isRequiredMaterialsAllChecked };

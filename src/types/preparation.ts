@@ -12,6 +12,7 @@ export interface MaterialItem {
   name: string;
   category: 'template' | 'reagent' | 'instrument';
   checked: boolean;
+  required?: boolean;
   remark?: string;
 }
 
@@ -31,6 +32,7 @@ export interface FeedbackRecord {
   otherRemark?: string;
   feedbackTime: string;
   feedbackPerson: string;
+  nextRemindGenerated?: boolean;
 }
 
 export interface PreparationOrder {
@@ -43,6 +45,8 @@ export interface PreparationOrder {
   attachmentScreenshot?: string;
   instructionRemark?: string;
   attachmentPositions?: AttachmentPosition[];
+  followUpRemind?: string;
+  nextVisitNotes?: string;
   status: PrepStatus;
   createdAt: string;
   createdBy: string;
@@ -77,11 +81,11 @@ export const getStatusColor = (status: PrepStatus): string => {
 };
 
 export const DEFAULT_MATERIALS: Omit<MaterialItem, 'id' | 'checked'>[] = [
-  { name: '附件模板', category: 'template' },
-  { name: '酸蚀剂', category: 'reagent' },
-  { name: '粘接剂', category: 'reagent' },
-  { name: '光固化灯', category: 'instrument' },
-  { name: '抛光器械', category: 'instrument' }
+  { name: '附件模板', category: 'template', required: true },
+  { name: '酸蚀剂', category: 'reagent', required: true },
+  { name: '粘接剂', category: 'reagent', required: true },
+  { name: '光固化灯', category: 'instrument', required: false },
+  { name: '抛光器械', category: 'instrument', required: true }
 ];
 
 export const TOOTH_OPTIONS = [

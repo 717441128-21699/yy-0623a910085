@@ -1,6 +1,7 @@
-import React, { useState, useMemo } from 'react';
-import { View, Text, ScrollView } from '@tarojs/components';
+import React, { useState, useMemo, useCallback } from 'react';
+import { View, Text, ScrollView, Input, Textarea, Button } from '@tarojs/components';
 import Taro from '@tarojs/taro';
+import { useDidShow } from '@tarojs/taro';
 import classnames from 'classnames';
 import { usePrepStore } from '@/store/usePrepStore';
 import { formatDate, formatDateTime } from '@/utils';
@@ -19,18 +20,43 @@ const FILTER_OPTIONS: Array<{ value: TabType; label: string }> = [
 const FeedbackPage: React.FC = () => {
   const [activeTab, setActiveTab] = useState<TabType>('handover');
   const orders = usePrepStore((state) => state.orders);
+  const generateNextRemind = usePrepStore((s) => s.generateNextRemind);
+
+  const [searchKeyword, setSearchKeyword] = useState('');
+  const [searchField, setSearchField] = useState<'caseNo' | 'doctor' | 'planDate'>('caseNo');
+  const [showSearch, setShowSearch] = useState(false);
+
+  const [showRemindModal, setShowRemindModal] = useState(false);
+  const [remindOrderId, setRemindOrderId] = useState<string | null>(null);
+  const [followUpRemind, setFollowUpRemind] = useState('');
+  const [nextVisitNotes, setNextVisitNotes] = useState('');
+
+  useDidShow(() => {});
+
+  const applySearch = useCallback((list: PreparationOrder[]) => {
+    if (!searchKeyword.trim()) return list;
+    const kw = searchKeyword.trim().toLowerCase();
+    return list.filter((o) => {
+      if (searchField === 'caseNo') return o.caseNo.toLowerCase().includes(kw);
+      if (searchField === 'doctor') return o.doctorName.toLowerCase().includes(kw);
+      if (searchField === 'planDate') return o.planDate.includes(kw);
+      return false;
+    });
+  }, [searchKeyword, searchField]);
 
   const filteredOrders = useMemo<PreparationOrder[]>(() => {
+    let result: PreparationOrder[];
     if (activeTab === 'handover') {
-      return orders.filter((o) => o.status === 'handover');
+      result = orders.filter((o) => o.status === 'handover');
+    } else if (activeTab === 'done') {
+      result = orders.filter((o) => o.status === 'done');
+    } else {
+      result = orders.filter(
+        (o) => o.status === 'done' && o.feedback && (o.feedback.adjustedTeeth || !o.feedback.templateFit)
+      );
     }
-    if (activeTab === 'done') {
-      return orders.filter((o) => o.status === 'done');
-    }
-    return orders.filter(
-      (o) => o.status === 'done' && o.feedback && (o.feedback.adjustedTeeth || !o.feedback.templateFit)
-    );
-  }, [orders, activeTab]);
+    return applySearch(result);
+  }, [orders, activeTab, applySearch]);
 
   const stats = useMemo(() => ({
     handover: orders.filter((o) => o.status === 'handover').length,
@@ -48,9 +74,34 @@ const FeedbackPage: React.FC = () => {
     return order.feedback && (order.feedback.adjustedTeeth || !order.feedback.templateFit);
   };
 
+  const openRemindModal = (order: PreparationOrder) => {
+    setRemindOrderId(order.id);
+    const parts: string[] = [];
+    if (order.feedback?.adjustedTeeth) parts.push('临时调整牙位');
+    if (order.feedback?.templateFit === false) parts.push('模板不贴合');
+    if (order.feedback?.adjustedTeethRemark) parts.push(order.feedback.adjustedTeethRemark);
+    if (order.feedback?.templateFitRemark) parts.push(order.feedback.templateFitRemark);
+    setFollowUpRemind(parts.join('；'));
+    setNextVisitNotes('');
+    setShowRemindModal(true);
+  };
+
+  const handleGenerateRemind = () => {
+    if (!remindOrderId) return;
+    if (!followUpRemind.trim()) {
+      Taro.showToast({ title: '请填写复诊提醒内容', icon: 'none' });
+      return;
+    }
+    generateNextRemind(remindOrderId, followUpRemind.trim(), nextVisitNotes.trim());
+    setShowRemindModal(false);
+    setRemindOrderId(null);
+    Taro.showToast({ title: '已生成下次准备提醒', icon: 'success' });
+  };
+
   const renderCard = (order: PreparationOrder) => {
     const totalAttachments = order.attachmentPositions?.reduce((sum, p) => sum + p.quantity, 0) ?? 0;
     const abnormal = isAbnormal(order);
+    const hasRemind = !!order.followUpRemind;
 
     return (
       <View key={order.id} className={styles.card} onClick={() => handleCardClick(order.id)}>
@@ -58,6 +109,7 @@ const FeedbackPage: React.FC = () => {
           <View style={{ display: 'flex', alignItems: 'center' }}>
             <Text className={styles.caseNo}>{order.caseNo}</Text>
             {abnormal && <Text className={styles.abnormalTag}>⚠ 有异常</Text>}
+            {hasRemind && <Text className={styles.remindTag}>🔔 下次关注</Text>}
           </View>
           <StatusBadge status={order.status} />
         </View>
@@ -82,6 +134,16 @@ const FeedbackPage: React.FC = () => {
                 {p.tooth}×{p.quantity}
               </Text>
             ))}
+          </View>
+        )}
+
+        {order.followUpRemind && (
+          <View className={styles.remindInfo}>
+            <Text className={styles.remindTitle}>🔔 复诊提醒</Text>
+            <Text className={styles.remindText}>{order.followUpRemind}</Text>
+            {order.nextVisitNotes && (
+              <Text className={styles.remindNotes}>📋 {order.nextVisitNotes}</Text>
+            )}
           </View>
         )}
 
@@ -159,6 +221,14 @@ const FeedbackPage: React.FC = () => {
             </View>
           </View>
         )}
+
+        {abnormal && order.feedback && !order.feedback.nextRemindGenerated && (
+          <View className={styles.actionRow} onClick={(e) => e.stopPropagation()}>
+            <Button className={styles.btnRemind} onClick={() => openRemindModal(order)}>
+              🔔 生成下次准备提醒
+            </Button>
+          </View>
+        )}
       </View>
     );
   };
@@ -166,9 +236,43 @@ const FeedbackPage: React.FC = () => {
   return (
     <View className={styles.container}>
       <View className={styles.header}>
-        <Text className={styles.title}>术后回填</Text>
+        <View className={styles.titleRow}>
+          <Text className={styles.title}>术后回填</Text>
+          <View
+            className={classnames(styles.searchToggle, showSearch && styles.searchToggleActive)}
+            onClick={() => setShowSearch(!showSearch)}
+          >
+            <Text>{showSearch ? '收起' : '🔍'}</Text>
+          </View>
+        </View>
         <Text className={styles.subtitle}>记录粘接情况，积累历史经验</Text>
       </View>
+
+      {showSearch && (
+        <View className={styles.searchBar}>
+          <View className={styles.searchFieldTabs}>
+            {([
+              { value: 'caseNo' as const, label: '病例编号' },
+              { value: 'doctor' as const, label: '医生' },
+              { value: 'planDate' as const, label: '日期' }
+            ]).map((f) => (
+              <View
+                key={f.value}
+                className={classnames(styles.searchFieldTab, searchField === f.value && styles.active)}
+                onClick={() => setSearchField(f.value)}
+              >
+                <Text>{f.label}</Text>
+              </View>
+            ))}
+          </View>
+          <Input
+            className={styles.searchInput}
+            placeholder={searchField === 'caseNo' ? '输入病例编号' : searchField === 'doctor' ? '输入医生姓名' : '输入日期如2024-01'}
+            value={searchKeyword}
+            onInput={(e) => setSearchKeyword(e.detail.value)}
+          />
+        </View>
+      )}
 
       <ScrollView className={styles.filterScroll} scrollX enhanced showScrollbar={false}>
         <View className={styles.filterContainer}>
@@ -194,13 +298,49 @@ const FeedbackPage: React.FC = () => {
             </Text>
             <Text className={styles.emptyText}>
               {activeTab === 'handover' ? '暂无待回填的准备单' :
-                activeTab === 'done' ? '暂无已完成的回填记录' : '暂无异常记录，全部顺利完成 🎉'}
+                activeTab === 'done' ? '暂无已完成的回填记录' : '暂无异常记录，全部顺利完成'}
             </Text>
           </View>
         ) : (
           filteredOrders.map((order) => renderCard(order))
         )}
       </ScrollView>
+
+      {showRemindModal && (
+        <View className={styles.modalMask} onClick={() => setShowRemindModal(false)}>
+          <View className={styles.modalContent} onClick={(e) => e.stopPropagation()}>
+            <Text className={styles.modalTitle}>生成下次准备提醒</Text>
+            <View className={styles.formItem}>
+              <Text className={styles.formLabel}>复诊提醒</Text>
+              <Textarea
+                className={styles.formTextarea}
+                placeholder="如：33位模板不贴合，下次备料时准备热塑模板"
+                value={followUpRemind}
+                onInput={(e) => setFollowUpRemind(e.detail.value)}
+                maxlength={300}
+              />
+            </View>
+            <View className={styles.formItem}>
+              <Text className={styles.formLabel}>下次注意事项（选填）</Text>
+              <Textarea
+                className={styles.formTextarea}
+                placeholder="如：33位需提前热塑调整模板，准备备用模板"
+                value={nextVisitNotes}
+                onInput={(e) => setNextVisitNotes(e.detail.value)}
+                maxlength={300}
+              />
+            </View>
+            <View className={styles.modalBtns}>
+              <Button className={styles.btnSecondary} onClick={() => setShowRemindModal(false)}>
+                取消
+              </Button>
+              <Button className={styles.btnPrimary} onClick={handleGenerateRemind}>
+                生成提醒
+              </Button>
+            </View>
+          </View>
+        </View>
+      )}
     </View>
   );
 };
