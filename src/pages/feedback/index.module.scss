@@ -386,7 +386,14 @@
   font-weight: $font-weight-semibold;
   color: $color-text-primary;
   text-align: center;
-  margin-bottom: $spacing-xl;
+  margin-bottom: $spacing-xs;
+}
+
+.modalSubtitle {
+  font-size: $font-size-sm;
+  color: $color-text-secondary;
+  text-align: center;
+  margin-bottom: $spacing-lg;
 }
 
 .formItem {
@@ -410,6 +417,45 @@
   color: $color-text-primary;
   box-sizing: border-box;
   line-height: 1.5;
+}
+
+.formInput {
+  width: 100%;
+  padding: $spacing-md;
+  border-radius: $radius-md;
+  border: 1rpx solid $color-border;
+  background: $color-bg-hover;
+  font-size: $font-size-md;
+  color: $color-text-primary;
+  box-sizing: border-box;
+}
+
+.ownerScroll {
+  width: 100%;
+}
+
+.ownerList {
+  display: flex;
+  gap: $spacing-sm;
+  padding-right: $spacing-md;
+}
+
+.ownerOption {
+  flex-shrink: 0;
+  padding: $spacing-sm $spacing-lg;
+  border-radius: $radius-md;
+  background: $color-bg-hover;
+  border: 2rpx solid transparent;
+  font-size: $font-size-sm;
+  color: $color-text-secondary;
+  transition: all 0.2s;
+}
+
+.ownerOptionActive {
+  background: rgba($color-primary, 0.1);
+  border-color: $color-primary;
+  color: $color-primary;
+  font-weight: $font-weight-medium;
 }
 
 .modalBtns {

@@ -3,7 +3,7 @@ import { View, Text, ScrollView, Button, Input } from '@tarojs/components';
 import Taro from '@tarojs/taro';
 import { useDidShow } from '@tarojs/taro';
 import classnames from 'classnames';
-import { PrepStatus, STATUS_OPTIONS } from '@/types/preparation';
+import { PrepStatus, STATUS_OPTIONS, PreparationOrder } from '@/types/preparation';
 import { usePrepStore } from '@/store/usePrepStore';
 import { formatDate, getToday } from '@/utils';
 import PrepCard from '@/components/PrepCard';
@@ -12,38 +12,58 @@ import styles from './index.module.scss';
 const TodoPage: React.FC = () => {
   const [activeFilter, setActiveFilter] = useState<PrepStatus | 'all'>('all');
   const orders = usePrepStore((state) => state.orders);
+  const followUpReminds = usePrepStore((state) => state.followUpReminds);
+  const hydrate = usePrepStore((state) => state.hydrate);
 
   const [searchKeyword, setSearchKeyword] = useState('');
   const [searchField, setSearchField] = useState<'caseNo' | 'doctor' | 'planDate'>('caseNo');
   const [showSearch, setShowSearch] = useState(false);
 
-  useDidShow(() => {});
+  useDidShow(() => {
+    hydrate();
+  });
 
-  const applySearch = useCallback((list: any[]) => {
-    if (!searchKeyword.trim()) return list;
+  const hasUnfollowedRemind = useCallback((order: PreparationOrder): boolean => {
+    if (!order.followUpRemindId) return false;
+    const remind = followUpReminds.find((r) => r.id === order.followUpRemindId);
+    return !!remind && remind.status === 'pending';
+  }, [followUpReminds]);
+
+  const applySearch = useCallback((list: PreparationOrder[]) => {
+    if (!showSearch || !searchKeyword.trim()) return list;
     const kw = searchKeyword.trim().toLowerCase();
-    return list.filter((o: any) => {
+    return list.filter((o) => {
       if (searchField === 'caseNo') return o.caseNo.toLowerCase().includes(kw);
       if (searchField === 'doctor') return o.doctorName.toLowerCase().includes(kw);
       if (searchField === 'planDate') return o.planDate.includes(kw);
       return false;
     });
-  }, [searchKeyword, searchField]);
+  }, [showSearch, searchKeyword, searchField]);
 
   const filteredOrders = useMemo(() => {
     let result = activeFilter === 'all' ? orders : orders.filter((o) => o.status === activeFilter);
+    result = [...result].sort((a, b) => {
+      const aHas = hasUnfollowedRemind(a);
+      const bHas = hasUnfollowedRemind(b);
+      if (aHas && !bHas) return -1;
+      if (!aHas && bHas) return 1;
+      return new Date(b.planDate).getTime() - new Date(a.planDate).getTime();
+    });
     result = applySearch(result);
     return result;
-  }, [orders, activeFilter, applySearch]);
+  }, [orders, activeFilter, applySearch, hasUnfollowedRemind]);
 
   const stats = useMemo(() => {
+    const remindCount = orders.filter((o) =>
+      o.followUpRemind && (o.status === 'pending' || o.status === 'preparing') && hasUnfollowedRemind(o)
+    ).length;
     return {
       today: orders.filter((o) => o.planDate === getToday()).length,
       pending: orders.filter((o) => o.status === 'pending' || o.status === 'preparing').length,
       feedback: orders.filter((o) => o.status === 'handover').length,
-      remind: orders.filter((o) => o.followUpRemind && (o.status === 'pending' || o.status === 'preparing')).length
+      remind: remindCount
     };
-  }, [orders]);
+  }, [orders, hasUnfollowedRemind]);
 
   const handleCreate = () => {
     Taro.navigateTo({ url: '/pages/create/index' });
@@ -78,8 +98,8 @@ const TodoPage: React.FC = () => {
           </View>
           {stats.remind > 0 && (
             <View className={styles.statCard}>
-              <Text className={styles.statNum} style={{ color: '#F59E0B' }}>{stats.remind}</Text>
-              <Text className={styles.statLabel}>需关注</Text>
+              <Text className={styles.statNum} style={{ color: '#EF4444' }}>{stats.remind}</Text>
+              <Text className={styles.statLabel}>需重点关注</Text>
             </View>
           )}
         </View>
@@ -133,7 +153,11 @@ const TodoPage: React.FC = () => {
           </View>
         ) : (
           filteredOrders.map((order) => (
-            <PrepCard key={order.id} order={order} />
+            <PrepCard
+              key={order.id}
+              order={order}
+              hasUrgentRemind={hasUnfollowedRemind(order)}
+            />
           ))
         )}
       </ScrollView>

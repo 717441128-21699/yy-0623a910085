@@ -9,9 +9,10 @@ import styles from './index.module.scss';
 interface PrepCardProps {
   order: PreparationOrder;
   onClick?: () => void;
+  hasUrgentRemind?: boolean;
 }
 
-const PrepCard: React.FC<PrepCardProps> = ({ order, onClick }) => {
+const PrepCard: React.FC<PrepCardProps> = ({ order, onClick, hasUrgentRemind }) => {
   const handleClick = () => {
     if (onClick) {
       onClick();
@@ -30,11 +31,12 @@ const PrepCard: React.FC<PrepCardProps> = ({ order, onClick }) => {
   const hasMore = (order.attachmentPositions?.length ?? 0) > 5;
 
   return (
-    <View className={styles.card} onClick={handleClick}>
+    <View className={`${styles.card} ${hasUrgentRemind ? styles.cardUrgent : ''}`} onClick={handleClick}>
       <View className={styles.cardHeader}>
         <View style={{ display: 'flex', alignItems: 'center' }}>
           <Text className={styles.caseNo}>{order.caseNo}</Text>
-          {order.followUpRemind && <Text className={styles.remindTag}>🔔 关注</Text>}
+          {hasUrgentRemind && <Text className={styles.urgentTag}>🚨 重点</Text>}
+          {!hasUrgentRemind && order.followUpRemind && <Text className={styles.remindTag}>🔔 关注</Text>}
         </View>
         <StatusBadge status={order.status} />
       </View>

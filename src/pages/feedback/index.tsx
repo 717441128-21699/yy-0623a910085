@@ -4,7 +4,7 @@ import Taro from '@tarojs/taro';
 import { useDidShow } from '@tarojs/taro';
 import classnames from 'classnames';
 import { usePrepStore } from '@/store/usePrepStore';
-import { formatDate, formatDateTime } from '@/utils';
+import { formatDate, formatDateTime, getToday } from '@/utils';
 import StatusBadge from '@/components/StatusBadge';
 import { PreparationOrder } from '@/types/preparation';
 import styles from './index.module.scss';
@@ -17,24 +17,37 @@ const FILTER_OPTIONS: Array<{ value: TabType; label: string }> = [
   { value: 'abnormal', label: '历史异常' }
 ];
 
+const OWNER_OPTIONS = ['李助理', '陈助理', '王助理', '孙护士', '周护士'];
+
+const getTomorrow = (): string => {
+  const d = new Date();
+  d.setDate(d.getDate() + 1);
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+};
+
 const FeedbackPage: React.FC = () => {
   const [activeTab, setActiveTab] = useState<TabType>('handover');
   const orders = usePrepStore((state) => state.orders);
-  const generateNextRemind = usePrepStore((s) => s.generateNextRemind);
+  const addFollowUpRemind = usePrepStore((s) => s.addFollowUpRemind);
+  const hydrate = usePrepStore((s) => s.hydrate);
 
   const [searchKeyword, setSearchKeyword] = useState('');
   const [searchField, setSearchField] = useState<'caseNo' | 'doctor' | 'planDate'>('caseNo');
   const [showSearch, setShowSearch] = useState(false);
 
   const [showRemindModal, setShowRemindModal] = useState(false);
-  const [remindOrderId, setRemindOrderId] = useState<string | null>(null);
+  const [remindOrder, setRemindOrder] = useState<PreparationOrder | null>(null);
   const [followUpRemind, setFollowUpRemind] = useState('');
   const [nextVisitNotes, setNextVisitNotes] = useState('');
+  const [expectedDate, setExpectedDate] = useState(getTomorrow());
+  const [owner, setOwner] = useState(OWNER_OPTIONS[0]);
 
-  useDidShow(() => {});
+  useDidShow(() => {
+    hydrate();
+  });
 
   const applySearch = useCallback((list: PreparationOrder[]) => {
-    if (!searchKeyword.trim()) return list;
+    if (!showSearch || !searchKeyword.trim()) return list;
     const kw = searchKeyword.trim().toLowerCase();
     return list.filter((o) => {
       if (searchField === 'caseNo') return o.caseNo.toLowerCase().includes(kw);
@@ -42,7 +55,7 @@ const FeedbackPage: React.FC = () => {
       if (searchField === 'planDate') return o.planDate.includes(kw);
       return false;
     });
-  }, [searchKeyword, searchField]);
+  }, [showSearch, searchKeyword, searchField]);
 
   const filteredOrders = useMemo<PreparationOrder[]>(() => {
     let result: PreparationOrder[];
@@ -75,7 +88,7 @@ const FeedbackPage: React.FC = () => {
   };
 
   const openRemindModal = (order: PreparationOrder) => {
-    setRemindOrderId(order.id);
+    setRemindOrder(order);
     const parts: string[] = [];
     if (order.feedback?.adjustedTeeth) parts.push('临时调整牙位');
     if (order.feedback?.templateFit === false) parts.push('模板不贴合');
@@ -83,19 +96,46 @@ const FeedbackPage: React.FC = () => {
     if (order.feedback?.templateFitRemark) parts.push(order.feedback.templateFitRemark);
     setFollowUpRemind(parts.join('；'));
     setNextVisitNotes('');
+    setExpectedDate(getTomorrow());
+    setOwner(order.assistantName);
     setShowRemindModal(true);
   };
 
   const handleGenerateRemind = () => {
-    if (!remindOrderId) return;
+    if (!remindOrder) return;
     if (!followUpRemind.trim()) {
       Taro.showToast({ title: '请填写复诊提醒内容', icon: 'none' });
       return;
     }
-    generateNextRemind(remindOrderId, followUpRemind.trim(), nextVisitNotes.trim());
+    if (!expectedDate) {
+      Taro.showToast({ title: '请选择预计复诊日期', icon: 'none' });
+      return;
+    }
+    const sourceFeedback = remindOrder.feedback
+      ? {
+          adjustedTeeth: remindOrder.feedback.adjustedTeeth,
+          adjustedTeethRemark: remindOrder.feedback.adjustedTeethRemark,
+          templateFit: remindOrder.feedback.templateFit,
+          templateFitRemark: remindOrder.feedback.templateFitRemark,
+          otherRemark: remindOrder.feedback.otherRemark
+        }
+      : undefined;
+    addFollowUpRemind({
+      caseNo: remindOrder.caseNo,
+      planDate: remindOrder.planDate,
+      doctorName: remindOrder.doctorName,
+      assistantName: remindOrder.assistantName,
+      expectedDate,
+      owner,
+      followUpContent: followUpRemind.trim(),
+      nextVisitNotes: nextVisitNotes.trim() || undefined,
+      sourceOrderId: remindOrder.id,
+      sourceFeedback,
+      createdBy: remindOrder.feedback?.feedbackPerson || '当前用户'
+    });
     setShowRemindModal(false);
-    setRemindOrderId(null);
-    Taro.showToast({ title: '已生成下次准备提醒', icon: 'success' });
+    setRemindOrder(null);
+    Taro.showToast({ title: '已生成复诊提醒', icon: 'success' });
   };
 
   const renderCard = (order: PreparationOrder) => {
@@ -306,10 +346,42 @@ const FeedbackPage: React.FC = () => {
         )}
       </ScrollView>
 
-      {showRemindModal && (
+      {showRemindModal && remindOrder && (
         <View className={styles.modalMask} onClick={() => setShowRemindModal(false)}>
           <View className={styles.modalContent} onClick={(e) => e.stopPropagation()}>
             <Text className={styles.modalTitle}>生成下次准备提醒</Text>
+            <Text className={styles.modalSubtitle}>
+              {remindOrder.caseNo} · {remindOrder.doctorName}
+            </Text>
+
+            <View className={styles.formItem}>
+              <Text className={styles.formLabel}>预计复诊日期</Text>
+              <Input
+                className={styles.formInput}
+                type="number"
+                placeholder="如：2024-06-25"
+                value={expectedDate}
+                onInput={(e) => setExpectedDate(e.detail.value)}
+              />
+            </View>
+
+            <View className={styles.formItem}>
+              <Text className={styles.formLabel}>提醒负责人</Text>
+              <ScrollView className={styles.ownerScroll} scrollX enhanced showScrollbar={false}>
+                <View className={styles.ownerList}>
+                  {OWNER_OPTIONS.map((o) => (
+                    <View
+                      key={o}
+                      className={classnames(styles.ownerOption, owner === o && styles.ownerOptionActive)}
+                      onClick={() => setOwner(o)}
+                    >
+                      <Text>{o}</Text>
+                    </View>
+                  ))}
+                </View>
+              </ScrollView>
+            </View>
+
             <View className={styles.formItem}>
               <Text className={styles.formLabel}>复诊提醒</Text>
               <Textarea

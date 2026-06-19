@@ -1,4 +1,7 @@
 export type PrepStatus = 'pending' | 'preparing' | 'ready' | 'handover' | 'done';
+export type FollowUpStatus = 'pending' | 'completed';
+export type FollowUpGroup = 'overdue' | 'today' | 'thisWeek' | 'later';
+export type TimelineEventType = 'create' | 'materialCheck' | 'handover' | 'feedback' | 'followUp';
 
 export interface AttachmentPosition {
   id: string;
@@ -35,6 +38,40 @@ export interface FeedbackRecord {
   nextRemindGenerated?: boolean;
 }
 
+export interface TimelineEvent {
+  id: string;
+  type: TimelineEventType;
+  time: string;
+  operator: string;
+  description: string;
+  detail?: Record<string, unknown>;
+}
+
+export interface FollowUpRemind {
+  id: string;
+  caseNo: string;
+  planDate: string;
+  doctorName: string;
+  assistantName: string;
+  expectedDate: string;
+  owner: string;
+  followUpContent: string;
+  nextVisitNotes?: string;
+  sourceOrderId: string;
+  sourceFeedback?: {
+    adjustedTeeth: boolean;
+    adjustedTeethRemark?: string;
+    templateFit: boolean;
+    templateFitRemark?: string;
+    otherRemark?: string;
+  };
+  status: FollowUpStatus;
+  completedTime?: string;
+  completedBy?: string;
+  createdAt: string;
+  createdBy: string;
+}
+
 export interface PreparationOrder {
   id: string;
   caseNo: string;
@@ -47,12 +84,14 @@ export interface PreparationOrder {
   attachmentPositions?: AttachmentPosition[];
   followUpRemind?: string;
   nextVisitNotes?: string;
+  followUpRemindId?: string;
   status: PrepStatus;
   createdAt: string;
   createdBy: string;
   materials: MaterialItem[];
   handover?: HandoverRecord;
   feedback?: FeedbackRecord;
+  timeline: TimelineEvent[];
 }
 
 export interface StatusOption {

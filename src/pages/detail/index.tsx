@@ -4,7 +4,7 @@ import Taro from '@tarojs/taro';
 import { useRouter } from '@tarojs/taro';
 import classnames from 'classnames';
 import { isRequiredMaterialsAllChecked } from '@/store/usePrepStore';
-import { PreparationOrder, HandoverRecord, FeedbackRecord, getStatusLabel } from '@/types/preparation';
+import { PreparationOrder, HandoverRecord, FeedbackRecord, getStatusLabel, TimelineEvent, TimelineEventType } from '@/types/preparation';
 import { usePrepStore } from '@/store/usePrepStore';
 import { formatDate, formatDateTime } from '@/utils';
 import styles from './index.module.scss';
@@ -369,6 +369,41 @@ const DetailPage: React.FC = () => {
           </View>
         </View>
       )}
+
+      <View className={styles.sectionCard}>
+        <Text className={styles.sectionTitle}>
+          <View className={styles.sectionIcon} />
+          病例时间线
+        </Text>
+        <View className={styles.timeline}>
+          {(order.timeline || []).slice().reverse().map((event: TimelineEvent, index: number) => {
+            const isLast = index === (order.timeline || []).length - 1;
+            const typeConfig: Record<TimelineEventType, { icon: string; color: string }> = {
+              create: { icon: '📝', color: '#0EA5E9' },
+              materialCheck: { icon: '✅', color: '#10B981' },
+              handover: { icon: '🤝', color: '#8B5CF6' },
+              feedback: { icon: '📋', color: '#0EA5E9' },
+              followUp: { icon: '🔔', color: '#F59E0B' }
+            };
+            const config = typeConfig[event.type] || { icon: '📌', color: '#64748B' };
+            return (
+              <View key={event.id} className={styles.timelineItem}>
+                <View className={styles.timelineDot} style={{ background: config.color }}>
+                  <Text className={styles.timelineIcon}>{config.icon}</Text>
+                </View>
+                {!isLast && <View className={styles.timelineLine} />}
+                <View className={styles.timelineContent}>
+                  <Text className={styles.timelineTitle}>{event.description}</Text>
+                  <View className={styles.timelineMeta}>
+                    <Text className={styles.timelineOperator}>{event.operator}</Text>
+                    <Text className={styles.timelineTime}>{formatDateTime(event.time)}</Text>
+                  </View>
+                </View>
+              </View>
+            );
+          })}
+        </View>
+      </View>
 
       {showHandoverForm && (
         <View className={styles.sectionCard}>

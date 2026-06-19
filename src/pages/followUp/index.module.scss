@@ -1,0 +1,359 @@
+@use '@/styles/variables.scss' as *;
+
+.container {
+  min-height: 100vh;
+  background: $color-bg-page;
+  padding-bottom: 120rpx;
+}
+
+.statsBar {
+  display: flex;
+  justify-content: space-around;
+  background: linear-gradient(135deg, $color-primary, #0284C7);
+  padding: $spacing-lg $spacing-md;
+  margin-bottom: $spacing-md;
+}
+
+.statItem {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.statNumber {
+  font-size: 48rpx;
+  font-weight: $font-weight-bold;
+  color: #fff;
+}
+
+.statLabel {
+  font-size: $font-size-xs;
+  color: rgba(255, 255, 255, 0.85);
+  margin-top: 4rpx;
+}
+
+.headerBar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 0 $page-padding $spacing-md;
+}
+
+.pageTitle {
+  font-size: $font-size-xl;
+  font-weight: $font-weight-bold;
+  color: $color-text-primary;
+}
+
+.searchToggle {
+  font-size: $font-size-sm;
+  color: $color-primary;
+  padding: $spacing-xs $spacing-sm;
+  background: rgba($color-primary, 0.08);
+  border-radius: $radius-sm;
+}
+
+.searchBar {
+  background: $color-bg-card;
+  margin: 0 $page-padding $spacing-md;
+  padding: $spacing-md;
+  border-radius: $radius-lg;
+  box-shadow: $shadow-card;
+}
+
+.searchFieldTabs {
+  display: flex;
+  gap: $spacing-sm;
+  margin-bottom: $spacing-md;
+}
+
+.searchFieldTab {
+  flex: 1;
+  text-align: center;
+  padding: $spacing-sm;
+  font-size: $font-size-sm;
+  color: $color-text-secondary;
+  background: $color-bg-page;
+  border-radius: $radius-sm;
+  transition: all 0.2s;
+}
+
+.searchFieldTabActive {
+  color: $color-primary;
+  background: rgba($color-primary, 0.08);
+  font-weight: $font-weight-medium;
+}
+
+.searchInput {
+  width: 100%;
+  padding: $spacing-sm $spacing-md;
+  font-size: $font-size-md;
+  border: 1rpx solid $color-divider;
+  border-radius: $radius-md;
+  background: $color-bg-page;
+
+  &:focus {
+    border-color: $color-primary;
+    outline: none;
+  }
+}
+
+.tabBar {
+  display: flex;
+  gap: $spacing-sm;
+  padding: 0 $page-padding $spacing-md;
+  overflow-x: auto;
+}
+
+.tabItem {
+  display: flex;
+  align-items: center;
+  gap: 8rpx;
+  padding: $spacing-sm $spacing-md;
+  background: $color-bg-card;
+  border: 2rpx solid transparent;
+  border-radius: $radius-md;
+  font-size: $font-size-sm;
+  color: $color-text-secondary;
+  white-space: nowrap;
+  transition: all 0.2s;
+}
+
+.tabItemActive {
+  border-width: 2rpx;
+  font-weight: $font-weight-semibold;
+}
+
+.tabBadge {
+  min-width: 36rpx;
+  height: 36rpx;
+  line-height: 36rpx;
+  text-align: center;
+  font-size: 22rpx;
+  color: #fff;
+  border-radius: 18rpx;
+  padding: 0 10rpx;
+}
+
+.listContainer {
+  padding: 0 $page-padding;
+  height: calc(100vh - 600rpx);
+}
+
+.remindCard {
+  background: $color-bg-card;
+  border-radius: $radius-lg;
+  padding: $spacing-lg;
+  margin-bottom: $spacing-md;
+  box-shadow: $shadow-card;
+  border-left: 6rpx solid $color-warning;
+}
+
+.cardOverdue {
+  border-left-color: $color-danger;
+  background: rgba($color-danger, 0.02);
+}
+
+.cardCompleted {
+  opacity: 0.7;
+  border-left-color: $color-success;
+}
+
+.cardHeader {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: $spacing-md;
+}
+
+.caseNo {
+  font-size: $font-size-lg;
+  font-weight: $font-weight-semibold;
+  color: $color-text-primary;
+}
+
+.overdueTag {
+  font-size: $font-size-xs;
+  color: $color-danger;
+  background: rgba($color-danger, 0.1);
+  padding: 4rpx 12rpx;
+  border-radius: $radius-xs;
+  margin-left: $spacing-sm;
+}
+
+.doneTag {
+  font-size: $font-size-xs;
+  color: $color-success;
+  background: rgba($color-success, 0.1);
+  padding: 4rpx 12rpx;
+  border-radius: $radius-xs;
+  margin-left: $spacing-sm;
+}
+
+.expectedDate {
+  font-size: $font-size-sm;
+  color: $color-text-secondary;
+  font-weight: $font-weight-medium;
+}
+
+.cardBody {
+  margin-bottom: $spacing-md;
+}
+
+.infoRow {
+  display: flex;
+  justify-content: space-between;
+  padding: $spacing-sm 0;
+  border-bottom: 1rpx solid $color-divider;
+
+  &:last-child {
+    border-bottom: none;
+  }
+}
+
+.infoLabel {
+  font-size: $font-size-sm;
+  color: $color-text-secondary;
+}
+
+.infoValue {
+  font-size: $font-size-sm;
+  color: $color-text-primary;
+  font-weight: $font-weight-medium;
+}
+
+.ownerTag {
+  display: inline-block;
+  padding: 4rpx 14rpx;
+  background: rgba($color-primary, 0.1);
+  color: $color-primary;
+  border-radius: $radius-xs;
+  font-size: $font-size-xs;
+}
+
+.contentBox {
+  margin-top: $spacing-md;
+  padding: $spacing-md;
+  background: rgba($color-warning, 0.06);
+  border-radius: $radius-md;
+  border-left: 4rpx solid $color-warning;
+}
+
+.contentLabel {
+  display: block;
+  font-size: $font-size-sm;
+  color: $color-warning;
+  font-weight: $font-weight-semibold;
+  margin-bottom: $spacing-xs;
+}
+
+.contentText {
+  font-size: $font-size-sm;
+  color: $color-text-primary;
+  line-height: 1.6;
+}
+
+.notesBox {
+  margin-top: $spacing-sm;
+  padding: $spacing-md;
+  background: rgba($color-info, 0.05);
+  border-radius: $radius-md;
+}
+
+.notesLabel {
+  display: block;
+  font-size: $font-size-sm;
+  color: $color-info;
+  font-weight: $font-weight-semibold;
+  margin-bottom: $spacing-xs;
+}
+
+.notesText {
+  font-size: $font-size-sm;
+  color: $color-text-secondary;
+  line-height: 1.6;
+}
+
+.sourceSection {
+  margin-top: $spacing-md;
+  padding: $spacing-md;
+  background: rgba($color-danger, 0.04);
+  border-radius: $radius-md;
+  border-left: 4rpx solid $color-danger;
+}
+
+.sourceLabel {
+  display: block;
+  font-size: $font-size-xs;
+  color: $color-danger;
+  font-weight: $font-weight-semibold;
+  margin-bottom: $spacing-sm;
+}
+
+.sourceItem {
+  display: block;
+  font-size: $font-size-xs;
+  color: $color-text-secondary;
+  line-height: 1.8;
+}
+
+.metaRow {
+  display: flex;
+  justify-content: space-between;
+  margin-top: $spacing-sm;
+}
+
+.metaText {
+  font-size: $font-size-xs;
+  color: $color-text-tertiary;
+}
+
+.cardFooter {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding-top: $spacing-md;
+  border-top: 1rpx solid $color-divider;
+}
+
+.linkBtn {
+  font-size: $font-size-sm;
+  color: $color-primary;
+  font-weight: $font-weight-medium;
+}
+
+.doneBtn {
+  padding: $spacing-sm $spacing-lg;
+  background: linear-gradient(135deg, $color-success, #059669);
+  color: #fff;
+  border-radius: $radius-md;
+  font-size: $font-size-sm;
+  font-weight: $font-weight-medium;
+}
+
+.undoBtn {
+  padding: $spacing-sm $spacing-lg;
+  background: $color-bg-tag;
+  color: $color-text-secondary;
+  border-radius: $radius-md;
+  font-size: $font-size-sm;
+  font-weight: $font-weight-medium;
+}
+
+.emptyState {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 100rpx 0;
+}
+
+.emptyIcon {
+  font-size: 80rpx;
+  margin-bottom: $spacing-md;
+}
+
+.emptyText {
+  font-size: $font-size-md;
+  color: $color-text-tertiary;
+}

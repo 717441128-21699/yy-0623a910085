@@ -3,6 +3,7 @@ export default defineAppConfig({
     'pages/todo/index',
     'pages/handover/index',
     'pages/feedback/index',
+    'pages/followUp/index',
     'pages/create/index',
     'pages/detail/index'
   ],
@@ -29,6 +30,10 @@ export default defineAppConfig({
       {
         pagePath: 'pages/feedback/index',
         text: '回填'
+      },
+      {
+        pagePath: 'pages/followUp/index',
+        text: '提醒'
       }
     ]
   }

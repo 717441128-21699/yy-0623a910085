@@ -271,6 +271,76 @@
   color: $color-warning;
 }
 
+.timeline {
+  padding: $spacing-md 0;
+}
+
+.timelineItem {
+  display: flex;
+  position: relative;
+  padding-left: 60rpx;
+  padding-bottom: $spacing-lg;
+
+  &:last-child {
+    padding-bottom: 0;
+  }
+}
+
+.timelineDot {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 48rpx;
+  height: 48rpx;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 2;
+  box-shadow: 0 2rpx 8rpx rgba(0, 0, 0, 0.1);
+}
+
+.timelineIcon {
+  font-size: 24rpx;
+}
+
+.timelineLine {
+  position: absolute;
+  left: 23rpx;
+  top: 48rpx;
+  width: 2rpx;
+  bottom: 0;
+  background: $color-divider;
+}
+
+.timelineContent {
+  flex: 1;
+  padding-top: 4rpx;
+}
+
+.timelineTitle {
+  font-size: $font-size-sm;
+  color: $color-text-primary;
+  font-weight: $font-weight-medium;
+  margin-bottom: $spacing-xs;
+  line-height: 1.4;
+}
+
+.timelineMeta {
+  display: flex;
+  gap: $spacing-md;
+}
+
+.timelineOperator {
+  font-size: $font-size-xs;
+  color: $color-text-secondary;
+}
+
+.timelineTime {
+  font-size: $font-size-xs;
+  color: $color-text-tertiary;
+}
+
 .handoverBlock {
   background: $color-bg-tag;
   border-radius: $radius-md;
