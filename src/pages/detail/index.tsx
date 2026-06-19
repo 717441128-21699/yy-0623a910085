@@ -38,6 +38,17 @@ const DetailPage: React.FC = () => {
   const [otherRemark, setOtherRemark] = useState('');
   const [feedbackPerson, setFeedbackPerson] = useState('');
 
+  const [timelineFilter, setTimelineFilter] = useState<TimelineEventType | 'all'>('all');
+
+  const TIMELINE_FILTERS: { value: TimelineEventType | 'all'; label: string; icon: string }[] = [
+    { value: 'all', label: '全部', icon: '📋' },
+    { value: 'create', label: '创建', icon: '📝' },
+    { value: 'materialCheck', label: '物料', icon: '✅' },
+    { value: 'handover', label: '交接', icon: '🤝' },
+    { value: 'feedback', label: '回填', icon: '📋' },
+    { value: 'followUp', label: '提醒', icon: '🔔' }
+  ];
+
   useEffect(() => {
     const o = getOrderById(id);
     if (o) {
@@ -375,33 +386,50 @@ const DetailPage: React.FC = () => {
           <View className={styles.sectionIcon} />
           病例时间线
         </Text>
+        <ScrollView className={styles.timelineFilterScroll} scrollX enhanced showScrollbar={false}>
+          <View className={styles.timelineFilterBar}>
+            {TIMELINE_FILTERS.map((f) => (
+              <View
+                key={f.value}
+                className={classnames(styles.timelineFilterChip, timelineFilter === f.value && styles.timelineFilterChipActive)}
+                onClick={() => setTimelineFilter(f.value)}
+              >
+                <Text>{f.icon} {f.label}</Text>
+              </View>
+            ))}
+          </View>
+        </ScrollView>
         <View className={styles.timeline}>
-          {(order.timeline || []).slice().reverse().map((event: TimelineEvent, index: number) => {
-            const isLast = index === (order.timeline || []).length - 1;
-            const typeConfig: Record<TimelineEventType, { icon: string; color: string }> = {
-              create: { icon: '📝', color: '#0EA5E9' },
-              materialCheck: { icon: '✅', color: '#10B981' },
-              handover: { icon: '🤝', color: '#8B5CF6' },
-              feedback: { icon: '📋', color: '#0EA5E9' },
-              followUp: { icon: '🔔', color: '#F59E0B' }
-            };
-            const config = typeConfig[event.type] || { icon: '📌', color: '#64748B' };
-            return (
-              <View key={event.id} className={styles.timelineItem}>
-                <View className={styles.timelineDot} style={{ background: config.color }}>
-                  <Text className={styles.timelineIcon}>{config.icon}</Text>
-                </View>
-                {!isLast && <View className={styles.timelineLine} />}
-                <View className={styles.timelineContent}>
-                  <Text className={styles.timelineTitle}>{event.description}</Text>
-                  <View className={styles.timelineMeta}>
-                    <Text className={styles.timelineOperator}>{event.operator}</Text>
-                    <Text className={styles.timelineTime}>{formatDateTime(event.time)}</Text>
+          {(order.timeline || [])
+            .filter((e) => timelineFilter === 'all' || e.type === timelineFilter)
+            .slice()
+            .reverse()
+            .map((event: TimelineEvent, index: number, filtered: TimelineEvent[]) => {
+              const isLast = index === filtered.length - 1;
+              const typeConfig: Record<TimelineEventType, { icon: string; color: string }> = {
+                create: { icon: '📝', color: '#0EA5E9' },
+                materialCheck: { icon: '✅', color: '#10B981' },
+                handover: { icon: '🤝', color: '#8B5CF6' },
+                feedback: { icon: '📋', color: '#0EA5E9' },
+                followUp: { icon: '🔔', color: '#F59E0B' }
+              };
+              const config = typeConfig[event.type] || { icon: '📌', color: '#64748B' };
+              return (
+                <View key={event.id} className={styles.timelineItem}>
+                  <View className={styles.timelineDot} style={{ background: config.color }}>
+                    <Text className={styles.timelineIcon}>{config.icon}</Text>
+                  </View>
+                  {!isLast && <View className={styles.timelineLine} />}
+                  <View className={styles.timelineContent}>
+                    <Text className={styles.timelineTitle}>{event.description}</Text>
+                    <View className={styles.timelineMeta}>
+                      <Text className={styles.timelineOperator}>{event.operator}</Text>
+                      <Text className={styles.timelineTime}>{formatDateTime(event.time)}</Text>
+                    </View>
                   </View>
                 </View>
-              </View>
-            );
-          })}
+              );
+            })}
         </View>
       </View>
 

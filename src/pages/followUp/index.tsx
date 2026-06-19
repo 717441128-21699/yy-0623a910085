@@ -1,6 +1,7 @@
 import { useState, useCallback, useMemo } from 'react';
 import { View, Text, ScrollView } from '@tarojs/components';
 import Taro, { useDidShow } from '@tarojs/taro';
+import classnames from 'classnames';
 import { usePrepStore } from '@/store/usePrepStore';
 import { FollowUpRemind, FollowUpGroup, FollowUpStatus } from '@/types/preparation';
 import { formatDate } from '@/utils';
@@ -13,15 +14,33 @@ const GROUP_TABS: { value: FollowUpGroup; label: string; color: string }[] = [
   { value: 'later', label: '其他', color: '#64748B' }
 ];
 
-const OWNER_OPTIONS = ['李助理', '陈助理', '王助理', '孙护士', '周护士'];
+const getTodayStr = (): string => {
+  const d = new Date();
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+};
+
+const getFollowUpGroup = (remind: FollowUpRemind): FollowUpGroup => {
+  if (remind.status === 'completed') return 'later';
+  const today = getTodayStr();
+  const expected = remind.expectedDate;
+  if (expected < today) return 'overdue';
+  if (expected === today) return 'today';
+  const todayDate = new Date(today);
+  const weekLater = new Date(todayDate);
+  weekLater.setDate(todayDate.getDate() + 7);
+  const expectedDate = new Date(expected);
+  if (expectedDate <= weekLater) return 'thisWeek';
+  return 'later';
+};
 
 const FollowUpPage = () => {
   const hydrate = usePrepStore((s) => s.hydrate);
-  const getFollowUpsByGroup = usePrepStore((s) => s.getFollowUpsByGroup);
+  const followUpReminds = usePrepStore((s) => s.followUpReminds);
   const updateFollowUpStatus = usePrepStore((s) => s.updateFollowUpStatus);
   const getOrderById = usePrepStore((s) => s.getOrderById);
 
   const [activeTab, setActiveTab] = useState<FollowUpGroup>('today');
+  const [selectedOwner, setSelectedOwner] = useState<string>('all');
   const [showSearch, setShowSearch] = useState(false);
   const [searchKeyword, setSearchKeyword] = useState('');
   const [searchField, setSearchField] = useState<'caseNo' | 'doctorName' | 'owner'>('caseNo');
@@ -30,13 +49,62 @@ const FollowUpPage = () => {
     hydrate();
   });
 
-  const groupedReminds = useMemo(() => getFollowUpsByGroup(), [getFollowUpsByGroup]);
+  const owners = useMemo(() => {
+    const set = new Set<string>();
+    followUpReminds.forEach((r) => set.add(r.owner));
+    return Array.from(set).sort();
+  }, [followUpReminds]);
+
+  const filteredByOwner = useMemo(() => {
+    if (selectedOwner === 'all') return followUpReminds;
+    return followUpReminds.filter((r) => r.owner === selectedOwner);
+  }, [followUpReminds, selectedOwner]);
+
+  const groupedReminds = useMemo(() => {
+    const groups: Record<FollowUpGroup, FollowUpRemind[]> = {
+      overdue: [],
+      today: [],
+      thisWeek: [],
+      later: []
+    };
+    filteredByOwner.forEach((r) => {
+      const g = getFollowUpGroup(r);
+      groups[g].push(r);
+    });
+    Object.keys(groups).forEach((key) => {
+      groups[key as FollowUpGroup].sort(
+        (a, b) => new Date(a.expectedDate).getTime() - new Date(b.expectedDate).getTime()
+      );
+    });
+    return groups;
+  }, [filteredByOwner]);
+
+  const stats = useMemo(() => {
+    const pending = filteredByOwner.filter((r) => r.status === 'pending');
+    return {
+      total: pending.length,
+      overdue: pending.filter((r) => getFollowUpGroup(r) === 'overdue').length,
+      today: pending.filter((r) => getFollowUpGroup(r) === 'today').length,
+      thisWeek: pending.filter((r) => getFollowUpGroup(r) === 'thisWeek').length
+    };
+  }, [filteredByOwner]);
+
+  const ownerStats = useMemo(() => {
+    const map: Record<string, { total: number; overdue: number }> = {};
+    followUpReminds.forEach((r) => {
+      if (r.status !== 'pending') return;
+      if (!map[r.owner]) map[r.owner] = { total: 0, overdue: 0 };
+      map[r.owner].total++;
+      if (getFollowUpGroup(r) === 'overdue') map[r.owner].overdue++;
+    });
+    return map;
+  }, [followUpReminds]);
 
   const getGroupCount = (group: FollowUpGroup): number => {
     if (group === 'later') {
       return groupedReminds.later.filter((r) => r.status === 'pending').length;
     }
-    return groupedReminds[group].length;
+    return groupedReminds[group].filter((r) => r.status === 'pending').length;
   };
 
   const applySearch = useCallback((list: FollowUpRemind[]): FollowUpRemind[] => {
@@ -173,25 +241,23 @@ const FollowUpPage = () => {
     );
   };
 
-  const totalPending = groupedReminds.overdue.length + groupedReminds.today.length + groupedReminds.thisWeek.length;
-
   return (
     <View className={styles.container}>
       <View className={styles.statsBar}>
         <View className={styles.statItem}>
-          <Text className={styles.statNumber}>{totalPending}</Text>
+          <Text className={styles.statNumber}>{stats.total}</Text>
           <Text className={styles.statLabel}>待跟进</Text>
         </View>
         <View className={styles.statItem}>
-          <Text className={styles.statNumber} style={{ color: '#EF4444' }}>{groupedReminds.overdue.length}</Text>
+          <Text className={styles.statNumber} style={{ color: '#EF4444' }}>{stats.overdue}</Text>
           <Text className={styles.statLabel}>逾期</Text>
         </View>
         <View className={styles.statItem}>
-          <Text className={styles.statNumber} style={{ color: '#F59E0B' }}>{groupedReminds.today.length}</Text>
+          <Text className={styles.statNumber} style={{ color: '#F59E0B' }}>{stats.today}</Text>
           <Text className={styles.statLabel}>今天</Text>
         </View>
         <View className={styles.statItem}>
-          <Text className={styles.statNumber} style={{ color: '#3B82F6' }}>{groupedReminds.thisWeek.length}</Text>
+          <Text className={styles.statNumber} style={{ color: '#3B82F6' }}>{stats.thisWeek}</Text>
           <Text className={styles.statLabel}>本周</Text>
         </View>
       </View>
@@ -205,6 +271,35 @@ const FollowUpPage = () => {
           {showSearch ? '✕ 关闭' : '🔍 搜索'}
         </Text>
       </View>
+
+      <ScrollView className={styles.ownerScroll} scrollX enhanced showScrollbar={false}>
+        <View className={styles.ownerBar}>
+          <View
+            className={classnames(styles.ownerChip, selectedOwner === 'all' && styles.ownerChipActive)}
+            onClick={() => setSelectedOwner('all')}
+          >
+            <Text>全部</Text>
+            <Text className={styles.ownerChipBadge}>{followUpReminds.filter(r => r.status === 'pending').length}</Text>
+          </View>
+          {owners.map((o) => {
+            const s = ownerStats[o] || { total: 0, overdue: 0 };
+            return (
+              <View
+                key={o}
+                className={classnames(styles.ownerChip, selectedOwner === o && styles.ownerChipActive)}
+                onClick={() => setSelectedOwner(o)}
+              >
+                <Text>{o}</Text>
+                {s.overdue > 0 ? (
+                  <Text className={styles.ownerChipBadgeOverdue}>{s.overdue}</Text>
+                ) : s.total > 0 ? (
+                  <Text className={styles.ownerChipBadge}>{s.total}</Text>
+                ) : null}
+              </View>
+            );
+          })}
+        </View>
+      </ScrollView>
 
       {showSearch && (
         <View className={styles.searchBar}>
@@ -251,7 +346,10 @@ const FollowUpPage = () => {
         {currentList.length === 0 ? (
           <View className={styles.emptyState}>
             <Text className={styles.emptyIcon}>✨</Text>
-            <Text className={styles.emptyText}>暂无{GROUP_TABS.find((t) => t.value === activeTab)?.label}提醒</Text>
+            <Text className={styles.emptyText}>
+              {selectedOwner !== 'all' ? `${selectedOwner} 暂无` : '暂无'}
+              {GROUP_TABS.find((t) => t.value === activeTab)?.label}提醒
+            </Text>
           </View>
         ) : (
           currentList.map(renderCard)

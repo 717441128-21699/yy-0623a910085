@@ -21,6 +21,12 @@
   background: rgba($color-danger, 0.02);
 }
 
+.cardAttention {
+  border-color: $color-warning;
+  box-shadow: 0 0 0 2rpx rgba($color-warning, 0.08), 0 4rpx 16rpx rgba($color-warning, 0.1);
+  background: rgba($color-warning, 0.02);
+}
+
 .cardHeader {
   display: flex;
   justify-content: space-between;
@@ -57,6 +63,18 @@
   color: $color-danger;
   margin-left: $spacing-sm;
   animation: pulse 2s infinite;
+}
+
+.attentionTag {
+  display: inline-flex;
+  align-items: center;
+  padding: 4rpx 16rpx;
+  border-radius: $radius-sm;
+  font-size: $font-size-xs;
+  font-weight: $font-weight-medium;
+  background: rgba($color-warning, 0.12);
+  color: $color-warning;
+  margin-left: $spacing-sm;
 }
 
 @keyframes pulse {

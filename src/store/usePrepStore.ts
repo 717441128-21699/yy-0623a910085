@@ -18,6 +18,7 @@ import { generateId } from '@/utils';
 
 const STORAGE_KEY = 'ortho_prep_orders_v2';
 const STORAGE_REMINDS_KEY = 'ortho_prep_reminds_v1';
+const LEGACY_STORAGE_KEY = 'ortho_prep_orders_v1';
 
 const getTodayStr = (): string => {
   const d = new Date();
@@ -201,9 +202,24 @@ export const usePrepStore = create<PrepState>((set, get) => ({
 
   hydrate: () => {
     if (get()._hydrated) return;
-    const orders = loadOrdersFromStorage();
+    let orders = loadOrdersFromStorage();
+    if (orders.length === 0) {
+      try {
+        const legacyRaw = Taro.getStorageSync(LEGACY_STORAGE_KEY);
+        if (legacyRaw && Array.isArray(legacyRaw) && legacyRaw.length > 0) {
+          console.log('[PrepStore] migrating from v1 storage, count:', legacyRaw.length);
+          orders = legacyRaw.map(normalizeOrder);
+        }
+      } catch (e) {
+        console.warn('[PrepStore] migrate from v1 failed:', e);
+      }
+    }
+    orders = orders.map(normalizeOrder);
     const reminds = loadRemindsFromStorage();
     set({ orders, followUpReminds: reminds, _hydrated: true });
+    if (orders.length > 0) {
+      saveOrdersToStorage(orders);
+    }
   },
 
   persist: () => {

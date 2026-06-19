@@ -29,6 +29,27 @@ const TodoPage: React.FC = () => {
     return !!remind && remind.status === 'pending';
   }, [followUpReminds]);
 
+  const getRemindLevel = useCallback((order: PreparationOrder): 'urgent' | 'attention' | 'none' => {
+    if (!order.followUpRemindId) return 'none';
+    const remind = followUpReminds.find((r) => r.id === order.followUpRemindId);
+    if (!remind || remind.status !== 'pending') return 'none';
+    const today = getToday();
+    const expected = remind.expectedDate;
+    if (expected <= today) return 'urgent';
+    const todayDate = new Date(today);
+    const weekLater = new Date(todayDate);
+    weekLater.setDate(todayDate.getDate() + 7);
+    const expectedDate = new Date(expected);
+    if (expectedDate <= weekLater) return 'attention';
+    return 'none';
+  }, [followUpReminds]);
+
+  const getRemindExpectedDate = useCallback((order: PreparationOrder): string | null => {
+    if (!order.followUpRemindId) return null;
+    const remind = followUpReminds.find((r) => r.id === order.followUpRemindId);
+    return remind?.expectedDate || null;
+  }, [followUpReminds]);
+
   const applySearch = useCallback((list: PreparationOrder[]) => {
     if (!showSearch || !searchKeyword.trim()) return list;
     const kw = searchKeyword.trim().toLowerCase();
@@ -43,27 +64,38 @@ const TodoPage: React.FC = () => {
   const filteredOrders = useMemo(() => {
     let result = activeFilter === 'all' ? orders : orders.filter((o) => o.status === activeFilter);
     result = [...result].sort((a, b) => {
-      const aHas = hasUnfollowedRemind(a);
-      const bHas = hasUnfollowedRemind(b);
-      if (aHas && !bHas) return -1;
-      if (!aHas && bHas) return 1;
+      const levelOrder = { urgent: 0, attention: 1, none: 2 };
+      const aLevel = getRemindLevel(a);
+      const bLevel = getRemindLevel(b);
+      if (levelOrder[aLevel] !== levelOrder[bLevel]) {
+        return levelOrder[aLevel] - levelOrder[bLevel];
+      }
+      if (aLevel !== 'none' && bLevel !== 'none') {
+        const aDate = getRemindExpectedDate(a) || a.planDate;
+        const bDate = getRemindExpectedDate(b) || b.planDate;
+        return new Date(aDate).getTime() - new Date(bDate).getTime();
+      }
       return new Date(b.planDate).getTime() - new Date(a.planDate).getTime();
     });
     result = applySearch(result);
     return result;
-  }, [orders, activeFilter, applySearch, hasUnfollowedRemind]);
+  }, [orders, activeFilter, applySearch, getRemindLevel, getRemindExpectedDate]);
 
   const stats = useMemo(() => {
-    const remindCount = orders.filter((o) =>
-      o.followUpRemind && (o.status === 'pending' || o.status === 'preparing') && hasUnfollowedRemind(o)
+    const urgentCount = orders.filter((o) =>
+      (o.status === 'pending' || o.status === 'preparing') && getRemindLevel(o) === 'urgent'
+    ).length;
+    const attentionCount = orders.filter((o) =>
+      (o.status === 'pending' || o.status === 'preparing') && getRemindLevel(o) === 'attention'
     ).length;
     return {
       today: orders.filter((o) => o.planDate === getToday()).length,
       pending: orders.filter((o) => o.status === 'pending' || o.status === 'preparing').length,
       feedback: orders.filter((o) => o.status === 'handover').length,
-      remind: remindCount
+      urgent: urgentCount,
+      attention: attentionCount
     };
-  }, [orders, hasUnfollowedRemind]);
+  }, [orders, getRemindLevel]);
 
   const handleCreate = () => {
     Taro.navigateTo({ url: '/pages/create/index' });
@@ -96,10 +128,16 @@ const TodoPage: React.FC = () => {
             <Text className={styles.statNum} style={{ color: '#EC4899' }}>{stats.feedback}</Text>
             <Text className={styles.statLabel}>待回填</Text>
           </View>
-          {stats.remind > 0 && (
+          {stats.urgent > 0 && (
             <View className={styles.statCard}>
-              <Text className={styles.statNum} style={{ color: '#EF4444' }}>{stats.remind}</Text>
-              <Text className={styles.statLabel}>需重点关注</Text>
+              <Text className={styles.statNum} style={{ color: '#EF4444' }}>{stats.urgent}</Text>
+              <Text className={styles.statLabel}>🚨 紧急</Text>
+            </View>
+          )}
+          {stats.attention > 0 && (
+            <View className={styles.statCard}>
+              <Text className={styles.statNum} style={{ color: '#F59E0B' }}>{stats.attention}</Text>
+              <Text className={styles.statLabel}>🔔 关注</Text>
             </View>
           )}
         </View>
@@ -156,7 +194,7 @@ const TodoPage: React.FC = () => {
             <PrepCard
               key={order.id}
               order={order}
-              hasUrgentRemind={hasUnfollowedRemind(order)}
+              remindLevel={getRemindLevel(order)}
             />
           ))
         )}

@@ -271,6 +271,40 @@
   color: $color-warning;
 }
 
+.timelineFilterScroll {
+  margin: $spacing-md 0 $spacing-lg;
+  margin-left: -$spacing-md;
+  margin-right: -$spacing-md;
+  padding-left: $spacing-md;
+}
+
+.timelineFilterBar {
+  display: flex;
+  gap: $spacing-sm;
+  padding: 4rpx 0;
+}
+
+.timelineFilterChip {
+  display: flex;
+  align-items: center;
+  gap: 6rpx;
+  padding: $spacing-sm $spacing-md;
+  background: $color-bg-page;
+  border: 2rpx solid transparent;
+  border-radius: 40rpx;
+  font-size: $font-size-xs;
+  color: $color-text-secondary;
+  white-space: nowrap;
+  transition: all 0.2s;
+}
+
+.timelineFilterChipActive {
+  border-color: $color-primary;
+  background: rgba($color-primary, 0.06);
+  color: $color-primary;
+  font-weight: $font-weight-medium;
+}
+
 .timeline {
   padding: $spacing-md 0;
 }

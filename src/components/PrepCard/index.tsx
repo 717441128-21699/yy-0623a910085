@@ -9,10 +9,10 @@ import styles from './index.module.scss';
 interface PrepCardProps {
   order: PreparationOrder;
   onClick?: () => void;
-  hasUrgentRemind?: boolean;
+  remindLevel?: 'urgent' | 'attention' | 'none';
 }
 
-const PrepCard: React.FC<PrepCardProps> = ({ order, onClick, hasUrgentRemind }) => {
+const PrepCard: React.FC<PrepCardProps> = ({ order, onClick, remindLevel = 'none' }) => {
   const handleClick = () => {
     if (onClick) {
       onClick();
@@ -30,13 +30,19 @@ const PrepCard: React.FC<PrepCardProps> = ({ order, onClick, hasUrgentRemind }) 
     .join('、');
   const hasMore = (order.attachmentPositions?.length ?? 0) > 5;
 
+  const cardClass = remindLevel === 'urgent'
+    ? styles.cardUrgent
+    : remindLevel === 'attention'
+    ? styles.cardAttention
+    : '';
+
   return (
-    <View className={`${styles.card} ${hasUrgentRemind ? styles.cardUrgent : ''}`} onClick={handleClick}>
+    <View className={`${styles.card} ${cardClass}`} onClick={handleClick}>
       <View className={styles.cardHeader}>
         <View style={{ display: 'flex', alignItems: 'center' }}>
           <Text className={styles.caseNo}>{order.caseNo}</Text>
-          {hasUrgentRemind && <Text className={styles.urgentTag}>🚨 重点</Text>}
-          {!hasUrgentRemind && order.followUpRemind && <Text className={styles.remindTag}>🔔 关注</Text>}
+          {remindLevel === 'urgent' && <Text className={styles.urgentTag}>🚨 紧急</Text>}
+          {remindLevel === 'attention' && <Text className={styles.attentionTag}>🔔 关注</Text>}
         </View>
         <StatusBadge status={order.status} />
       </View>
